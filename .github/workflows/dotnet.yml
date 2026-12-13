@@ -1,4 +1,4 @@
-name: .NET
+name: Dust Chat CI
 
 on:
   push:
@@ -11,6 +11,26 @@ permissions:
   contents: read
 
 jobs:
+  rust-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - name: Checkout Dust Chat
+        uses: actions/checkout@v5
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Run Rust tests
+        run: cargo test --workspace
+
   build-and-test:
     runs-on: windows-latest
     timeout-minutes: 45
