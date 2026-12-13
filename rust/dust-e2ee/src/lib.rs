@@ -1,8 +1,10 @@
 //! Dust E2EE native core boundary.
 //!
-//! This crate intentionally exposes only ABI metadata at this stage. No
-//! cryptographic operation is implemented until its protocol and vetted
-//! dependency set have been reviewed and pinned.
+//! The current crate contains a provisional, non-cryptographic envelope
+//! codec and ABI metadata only. It does not implement key agreement,
+//! authentication, encryption, decryption, a handshake, or a ratchet.
+
+pub mod wire;
 
 /// Stable C ABI version. Increment only for incompatible ABI changes.
 pub const ABI_VERSION: u32 = 1;
