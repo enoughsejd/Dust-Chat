@@ -266,7 +266,10 @@ mod tests {
         );
         let mut trailing = encoded;
         trailing.push(0);
-        assert_eq!(parse_envelope(&trailing).err(), Some(WireError::InvalidLength));
+        assert_eq!(
+            parse_envelope(&trailing).err(),
+            Some(WireError::InvalidLength)
+        );
     }
 
     #[test]
@@ -279,11 +282,17 @@ mod tests {
 
         let mut bad = valid.clone();
         bad[4] = 2;
-        assert_eq!(parse_envelope(&bad).err(), Some(WireError::UnsupportedVersion));
+        assert_eq!(
+            parse_envelope(&bad).err(),
+            Some(WireError::UnsupportedVersion)
+        );
 
         let mut bad = valid.clone();
         bad[5..7].copy_from_slice(&99u16.to_be_bytes());
-        assert_eq!(parse_envelope(&bad).err(), Some(WireError::UnsupportedSuite));
+        assert_eq!(
+            parse_envelope(&bad).err(),
+            Some(WireError::UnsupportedSuite)
+        );
 
         let mut bad = valid;
         bad[7..9].copy_from_slice(&1u16.to_be_bytes());
@@ -311,12 +320,16 @@ mod tests {
     fn rejects_oversized_ciphertext_length_before_slicing() {
         let mut encoded = encode_envelope(&sample_header(), b"", &[0; TAG_LEN]).unwrap();
         encoded[177..181].copy_from_slice(&((MAX_CIPHERTEXT_LEN as u32) + 1).to_be_bytes());
-        assert_eq!(parse_envelope(&encoded).err(), Some(WireError::CiphertextTooLarge));
+        assert_eq!(
+            parse_envelope(&encoded).err(),
+            Some(WireError::CiphertextTooLarge)
+        );
     }
 
     #[test]
     fn rejects_every_truncated_prefix_without_panicking() {
-        let encoded = encode_envelope(&sample_header(), b"bounded-payload", &[0x5A; TAG_LEN]).unwrap();
+        let encoded =
+            encode_envelope(&sample_header(), b"bounded-payload", &[0x5A; TAG_LEN]).unwrap();
 
         for end in 0..encoded.len() {
             assert!(
@@ -331,12 +344,18 @@ mod tests {
         let mut encoded = encode_envelope(&sample_header(), b"x", &[0; TAG_LEN]).unwrap();
 
         encoded[177..181].copy_from_slice(&2u32.to_be_bytes());
-        assert_eq!(parse_envelope(&encoded).err(), Some(WireError::Truncated));
+        assert_eq!(
+            parse_envelope(&encoded).err(),
+            Some(WireError::Truncated)
+        );
 
         encoded[177..181].copy_from_slice(&(MAX_CIPHERTEXT_LEN as u32).to_be_bytes());
         assert_eq!(parse_envelope(&encoded).err(), Some(WireError::Truncated));
 
         encoded[177..181].copy_from_slice(&u32::MAX.to_be_bytes());
-        assert_eq!(parse_envelope(&encoded).err(), Some(WireError::CiphertextTooLarge));
+        assert_eq!(
+            parse_envelope(&encoded).err(),
+            Some(WireError::CiphertextTooLarge)
+        );
     }
 }
