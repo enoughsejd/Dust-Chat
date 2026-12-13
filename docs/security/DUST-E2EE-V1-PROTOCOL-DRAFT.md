@@ -105,6 +105,12 @@ AES-256-GCM uses a 96-bit nonce and 128-bit tag. A message key is single-use. No
 
 Message IDs are unique within a device/session scope and replay detection is durable. Time fields are not trusted as the sole replay defense.
 
+## 5.1 Provisional binary envelope draft
+
+A separate, explicitly provisional byte-level proposal is recorded in `docs/security/DUST-E2EE-V1-WIRE-FORMAT-DRAFT.md`. The Rust module `rust/dust-e2ee/src/wire.rs` implements only bounded serialization/parsing for that proposal. Its fixed header is 181 bytes and the envelope carries a bounded ciphertext followed by a 16-byte tag.
+
+This implementation is not evidence that the format is final or authenticated. The codec checks framing and selected structural invariants only; it does not verify signatures or AEAD tags, validate the ratchet key, enforce replay state, or establish peer identity. The candidate suite ID is a reservation only. Do not send this format over the production network until the field set, registries, nonce policy, AAD/transcript composition and security review are complete.
+
 ## 6. Ratchet and delivery behavior
 
 The session layer must use a reviewed Double Ratchet construction with:
