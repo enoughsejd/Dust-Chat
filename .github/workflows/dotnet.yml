@@ -1,44 +1,72 @@
-name: .NET
+name: Dust Chat CI
 
 on:
   push:
-    branches: [ 'master', 'development' ]
+    branches: [ master, development, 'feature/**' ]
+  pull_request:
+    branches: [ master, development ]
+  workflow_dispatch:
 
-defaults:
-  run:
-    working-directory: Spixi
+permissions:
+  contents: read
 
 jobs:
-  build:
+  rust-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - name: Checkout Dust Chat
+        uses: actions/checkout@v5
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Run Rust tests
+        run: cargo test --locked --workspace
 
+  build-and-test:
     runs-on: windows-latest
+    timeout-minutes: 45
 
     steps:
-    - name: Checkout Spixi
-      uses: actions/checkout@v4
-      with:
-        path: Spixi
+      - name: Checkout Dust Chat
+        uses: actions/checkout@v5
+        with:
+          path: Dust-Chat
 
-    - name: Checkout Ixian-Core
-      uses: actions/checkout@v4
-      with:
-        repository: ProjectIxian/Ixian-Core
-        path: Ixian-Core
-        ref: ${{ github.ref_name }}
+      # Ixian-Core is a sibling checkout because Spixi.csproj imports
+      # ../../Ixian-Core/IXICore.projitems. Do not reuse the Dust Chat
+      # branch name here: feature branches are not guaranteed to exist upstream.
+      - name: Checkout Ixian-Core
+        uses: actions/checkout@v5
+        with:
+          repository: ixian-platform/Ixian-Core
+          path: Ixian-Core
 
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v3
-      with:
-        dotnet-version: '10.0.x'
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
 
-    - name: Install MAUI workload
-      run: dotnet workload install maui
+      - name: Install MAUI workload
+        working-directory: Dust-Chat
+        run: dotnet workload install maui
 
-    - name: Restore dependencies
-      run: dotnet restore
+      - name: Restore solution
+        working-directory: Dust-Chat
+        run: dotnet restore SPIXI.sln
 
-    - name: Building Spixi
-      run: dotnet build Spixi/Spixi.csproj -f net10.0-windows10.0.19041.0 -p:Platform=x64 -v:n
+      - name: Build Windows target
+        working-directory: Dust-Chat
+        run: dotnet build Spixi/Spixi.csproj --configuration Release --framework net10.0-windows10.0.19041.0 --no-restore -p:Platform=x64
 
-    - name: Running Unit Tests
-      run: dotnet test Spixi.sln -f net10.0-windows10.0.19041.0 -p:Platform=x64 -l "console;verbosity=detailed" -v:m
+      - name: Run unit tests
+        working-directory: Dust-Chat
+        run: dotnet test SPIXI.sln --configuration Release --framework net10.0-windows10.0.19041.0 --no-restore -p:Platform=x64 --logger "console;verbosity=normal"

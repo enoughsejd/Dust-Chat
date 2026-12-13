@@ -1,0 +1,7 @@
+# Lockfile for the dependency-free Dust E2EE workspace.
+# Cargo CI validates this file with --locked.
+version = 4
+
+[[package]]
+name = "dust-e2ee"
+version = "0.1.0"
