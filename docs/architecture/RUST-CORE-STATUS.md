@@ -18,8 +18,9 @@ This is deliberately a non-cryptographic scaffold. It does not implement X25519,
 
 1. Add Rust toolchain pinning and CI that runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test --workspace`.
 2. Select exact audited/maintained crates and versions for X25519, FIPS 203 ML-KEM-1024, HKDF-SHA-256, Ed25519 compatibility and one AEAD. Record audit status, MSRV, features and licenses before adding dependencies.
-3. Write the protocol specification and test vectors before exposing cryptographic functions through FFI.
-4. Design opaque handles, explicit buffer ownership, bounded input sizes, stable error codes and panic containment before adding operational C ABI methods.
-5. Integrate Android ABI builds and load tests only after the crate's API is stable.
+3. Draft the protocol specification before exposing cryptographic functions through FFI. The current design draft is `docs/security/DUST-E2EE-V1-PROTOCOL-DRAFT.md`; it is not approved for production and leaves the hybrid combiner, PQ ratchet, signature migration and dependency selection as explicit review gates.
+4. Freeze canonical wire encoding and publish deterministic primitive/protocol test vectors before implementing the handshake.
+5. Design opaque handles, explicit buffer ownership, bounded input sizes, stable error codes and panic containment before adding operational C ABI methods.
+6. Integrate Android ABI builds and load tests only after the crate's API is stable.
 
 No production cryptographic capability should be inferred from the current crate scaffold.
