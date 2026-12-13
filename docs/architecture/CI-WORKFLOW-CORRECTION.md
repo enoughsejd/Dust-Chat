@@ -21,6 +21,17 @@
 - Updated checkout and setup-dotnet actions to v5.
 - Kept the existing Windows build/test target; this change does not claim Android build coverage.
 
+## Workflow activation caveat
+
+The repository default branch is still `master`, where `.github/workflows/dotnet.yml` contains the inherited Spixi workflow. The Dust Chat CI definition described here exists on `feature/dust-chat-foundation` only; it has not been copied to or merged into `master`.
+
+Consequences:
+
+- The new workflow is present in the feature branch and includes a `push` trigger for `feature/**`, but GitHub currently reports no workflow runs for this branch and no status checks for the latest commit.
+- GitHub's manual `workflow_dispatch` trigger requires the workflow file to exist on the repository's default branch. Therefore, the manual trigger is not yet available while the new workflow remains feature-branch-only.
+- Do not change `master` merely to make the workflow discoverable. Decide explicitly whether to change the repository default branch or merge the workflow through the project's normal review process.
+- Also verify that GitHub Actions is enabled for this fork in repository Settings → Actions. The absence of runs alone does not establish whether Actions is disabled or whether an event was not accepted.
+
 ## Commands now executed by CI
 
 From the Dust Chat repository root:
