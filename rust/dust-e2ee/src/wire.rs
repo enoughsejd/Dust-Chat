@@ -310,4 +310,30 @@ mod tests {
         encoded[177..181].copy_from_slice(&((MAX_CIPHERTEXT_LEN as u32) + 1).to_be_bytes());
         assert_eq!(parse_envelope(&encoded).err(), Some(WireError::CiphertextTooLarge));
     }
+    #[test]
+    fn rejects_every_truncated_prefix_without_panicking() {
+        let encoded = encode_envelope(&sample_header(), b"bounded-payload", &[0x5A; TAG_LEN]).unwrap();
+
+        for end in 0..encoded.len() {
+            assert!(
+                parse_envelope(&encoded[..end]).is_err(),
+                "unexpectedly accepted truncated prefix of length {end}"
+            );
+        }
+    }
+
+    #[test]
+    fn rejects_declared_ciphertext_lengths_larger_than_available_data() {
+        let mut encoded = encode_envelope(&sample_header(), b"x", &[0; TAG_LEN]).unwrap();
+
+        encoded[177..181].copy_from_slice(&2u32.to_be_bytes());
+        assert_eq!(parse_envelope(&encoded).err(), Some(WireError::Truncated));
+
+        encoded[177..181].copy_from_slice(&(MAX_CIPHERTEXT_LEN as u32).to_be_bytes());
+        assert_eq!(parse_envelope(&encoded).err(), Some(WireError::Truncated));
+
+        encoded[177..181].copy_from_slice(&u32::MAX.to_be_bytes());
+        assert_eq!(parse_envelope(&encoded).err(), Some(WireError::CiphertextTooLarge));
+    }
+
 }
