@@ -260,7 +260,10 @@ mod tests {
     #[test]
     fn rejects_truncation_and_trailing_bytes() {
         let encoded = encode_envelope(&sample_header(), b"x", &[0; TAG_LEN]).unwrap();
-        assert_eq!(parse_envelope(&encoded[..encoded.len() - 1]).err(), Some(WireError::Truncated));
+        assert_eq!(
+            parse_envelope(&encoded[..encoded.len() - 1]).err(),
+            Some(WireError::Truncated)
+        );
         let mut trailing = encoded;
         trailing.push(0);
         assert_eq!(parse_envelope(&trailing).err(), Some(WireError::InvalidLength));
@@ -336,5 +339,4 @@ mod tests {
         encoded[177..181].copy_from_slice(&u32::MAX.to_be_bytes());
         assert_eq!(parse_envelope(&encoded).err(), Some(WireError::CiphertextTooLarge));
     }
-
 }
