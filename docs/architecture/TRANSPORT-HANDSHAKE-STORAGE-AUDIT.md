@@ -71,13 +71,13 @@ Primary source: `Streaming/Friends/Friend.cs`.
 
 The Friend binary serializer writes the AES and ChaCha contact keys into the serialized friend record. The same record also serializes ECDH and ML-KEM private-key fields when present, along with handshake and protocol state. The FriendList account directory is rooted under an `Acc` subdirectory of the configured base path.
 
-This establishes that the application-level friend record contains secret key material. It does **not** establish, from these files alone, whether the containing account directory is encrypted or protected by Android Keystore, whether backups include it, or what filesystem permissions apply on each platform.
+This establishes that the application-level friend record contains secret key material. The inspected Android manifest sets \`android:allowBackup="true"\`. No explicit Android backup/data-extraction rules file was found in the repository tree during this inspection. The app data is rooted in the MAUI/.NET Personal special folder, but the exact Android filesystem mapping, backup inclusion/exclusion on supported OS versions, and device-transfer behavior still need to be verified from the built package and Android runtime. No evidence in these inspected files shows that Friend records are encrypted with Android Keystore. Do not conclude that data is definitely uploaded to cloud backup; the effective backup rules and device policy must be checked.
 
 ### Required storage work
 
 1. Trace the actual account base path from Android startup through wallet/account initialization to FriendList initialization.
 2. Identify every write, backup, export, restore, migration and crash-dump path for the account directory.
-3. Inspect Android backup rules and device-transfer behavior.
+3. Inspect the merged Android manifest and effective backup/data-extraction rules in the built APK/AAB; the source manifest currently opts in with \`allowBackup=true\` and no explicit rules file was located.
 4. Define a versioned encrypted-at-rest record format with authenticated metadata and atomic replace semantics.
 5. Use Android Keystore to wrap a randomly generated storage key; do not use a hard-coded or user-reused key as the record encryption key.
 6. Provide migration that preserves existing contacts and sessions, supports rollback, and never logs or exports plaintext keys.
