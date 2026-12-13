@@ -344,10 +344,7 @@ mod tests {
         let mut encoded = encode_envelope(&sample_header(), b"x", &[0; TAG_LEN]).unwrap();
 
         encoded[177..181].copy_from_slice(&2u32.to_be_bytes());
-        assert_eq!(
-            parse_envelope(&encoded).err(),
-            Some(WireError::Truncated)
-        );
+        assert_eq!(parse_envelope(&encoded).err(), Some(WireError::Truncated));
 
         encoded[177..181].copy_from_slice(&(MAX_CIPHERTEXT_LEN as u32).to_be_bytes());
         assert_eq!(parse_envelope(&encoded).err(), Some(WireError::Truncated));
