@@ -39,7 +39,7 @@ The inspected implementation generates an ECDH key pair and an ML-KEM-1024 key p
 
 **Important distinction:** this is already a hybrid ECDH + ML-KEM-1024 exchange in the current upstream code. It is not yet the requested X25519 + ML-KEM-1024 design. The inspected code does not show an explicit transcript hash/context binding passed into the hybrid KDF. Do not describe concatenation plus key derivation as a formally reviewed hybrid combiner or authenticated transcript until the complete handshake and key-derivation implementation have been audited.
 
-The ECDH primitive's exact curve and validation behavior must be confirmed from `Crypto/CryptoLibs/BouncyCastle.cs` before selecting a compatibility strategy. The handshake also relies on the surrounding identity/signature and transport behavior; those need a complete end-to-end authentication/downgrade review.
+The exact primitive was confirmed in `Crypto/CryptoLibs/BouncyCastle.cs`: the current ECDH implementation uses `secp521r1` (compressed public point encoding), not X25519. Peer public bytes are decoded as a curve point and used for ECDH; validation behavior should be tested against malformed/off-curve inputs before protocol reuse. The handshake also relies on the surrounding identity/signature and transport behavior; those need a complete end-to-end authentication/downgrade review.
 
 ## 4. Existing message encryption
 
