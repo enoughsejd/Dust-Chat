@@ -291,11 +291,17 @@ mod tests {
     fn rejects_zero_identifiers_and_invalid_expiry() {
         let mut header = sample_header();
         header.message_id = [0; 16];
-        assert_eq!(encode_envelope(&header, b"", &[0; TAG_LEN]).err(), Some(WireError::InvalidIdentifier));
+        assert_eq!(
+            encode_envelope(&header, b"", &[0; TAG_LEN]).err(),
+            Some(WireError::InvalidIdentifier)
+        );
 
         let mut header = sample_header();
         header.expires_at_ms = header.created_at_ms - 1;
-        assert_eq!(encode_envelope(&header, b"", &[0; TAG_LEN]).err(), Some(WireError::InvalidExpiry));
+        assert_eq!(
+            encode_envelope(&header, b"", &[0; TAG_LEN]).err(),
+            Some(WireError::InvalidExpiry)
+        );
     }
 
     #[test]
