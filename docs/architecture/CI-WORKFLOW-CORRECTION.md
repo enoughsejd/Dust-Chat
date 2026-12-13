@@ -34,9 +34,10 @@ From the Dust Chat repository root:
 
 - Add Android restore/build and APK packaging on a Linux or Windows runner with the required Android workload.
 - Verify all required native ABIs in the packaged APK, including the future `libdust_e2ee.so`.
-- Add Rust formatting, lint, unit, and cross-compilation jobs.
-- Add two-party E2EE integration tests (Alice to Bob and Bob to Alice), including offline, replay, out-of-order, restart, and recovery cases.
+- Add Rust cross-compilation checks for the Android ABI matrix; the current `rust-core` job only runs host-side formatting, Clippy, and unit tests on Ubuntu.
+- Add two-party E2EE integration tests (Alice to Bob and Bob to Alice), including offline, replay, out-of-order, restart, and recovery cases, after operational crypto and session state exist.
 - Confirm whether the solution includes projects whose Windows-only targets require additional CI setup.
+- Obtain and inspect a real GitHub Actions run for this branch before treating either CI job as verified.
 
 ## Verification
 
