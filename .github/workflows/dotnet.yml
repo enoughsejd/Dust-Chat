@@ -27,7 +27,7 @@ jobs:
       - name: Checkout Ixian-Core
         uses: actions/checkout@v5
         with:
-          repository: ProjectIxian/Ixian-Core
+          repository: ixian-platform/Ixian-Core
           path: Ixian-Core
 
       - name: Setup .NET 10
