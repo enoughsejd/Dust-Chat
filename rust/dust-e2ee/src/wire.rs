@@ -310,6 +310,7 @@ mod tests {
         encoded[177..181].copy_from_slice(&((MAX_CIPHERTEXT_LEN as u32) + 1).to_be_bytes());
         assert_eq!(parse_envelope(&encoded).err(), Some(WireError::CiphertextTooLarge));
     }
+
     #[test]
     fn rejects_every_truncated_prefix_without_panicking() {
         let encoded = encode_envelope(&sample_header(), b"bounded-payload", &[0x5A; TAG_LEN]).unwrap();
