@@ -27,7 +27,7 @@ A provisional bounded envelope codec now exists in `rust/dust-e2ee/src/wire.rs`.
 
 ## Next gates
 
-1. Run formatting, Clippy and Rust tests with a real pinned Rust toolchain; the current environment did not provide Cargo/rustc, and GitHub Actions has not produced a run for this branch.
+1. Run formatting, Clippy and Rust tests in CI. The workflow currently selects the Rust `stable` channel (it does not pin an exact toolchain release); the current environment did not provide Cargo/rustc, and GitHub Actions has not produced a run for this branch.
 2. Review the field set, identifiers, registries, timestamp policy, nonce strategy and authenticated outer envelope independently before freezing wire compatibility.
 3. Select exact audited/maintained crates for X25519, FIPS 203 ML-KEM-1024, HKDF-SHA-256, Ed25519 compatibility and one AEAD. Record audit status, MSRV, features, licenses and transitive dependencies.
 4. Independently review the hybrid KEM combiner, transcript construction and PQ-ratchet design.
